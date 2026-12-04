@@ -46,11 +46,12 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fetch() { # url outfile
+fetch() { # url outfile [maxsec]
+  local t="${3:-280}"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --max-time 280 "$1" -o "$2" || return 1
+    curl -fsSL --max-time "$t" "$1" -o "$2" || return 1
   else
-    wget -q --timeout=280 -O "$2" "$1" || return 1
+    wget -q --timeout="$t" -O "$2" "$1" || return 1
   fi
 }
 
@@ -61,7 +62,7 @@ if [ "$VERSION" = "latest" ]; then
 else
   RELURL="https://github.com/${REPO}/releases/download/${VERSION}/cli-linux-${PART}.tar.gz"
 fi
-if fetch "$RELURL" "$TMP/eisencode.tar.gz" && [ -s "$TMP/eisencode.tar.gz" ]; then
+if fetch "$RELURL" "$TMP/eisencode.tar.gz" 30 && [ -s "$TMP/eisencode.tar.gz" ]; then
   tar -xzf "$TMP/eisencode.tar.gz" -C "$TMP"
   BIN="$(find "$TMP" -type f -name eisencode | head -1)"
 else
