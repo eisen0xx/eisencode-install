@@ -1,90 +1,97 @@
 #!/usr/bin/env bash
 # eisencode (opencode fork) installer · one command from the web:
-#   curl -fsSL https://eisen-scripts.vercel.app/install-eisencode.sh | bash
+#   curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.sh | bash
 #
-# Installs the eisencode opencode fork CLI (eisen0xx/eisencode-opencode)
-# as ~/.local/bin/eisencode. Public binaries live in the helper repo
-# eisen0xx/eisencode-install (the fork source itself is private).
+# Installs the eisencode opencode fork CLI (eisen0xx/eisencode-opencode,
+# private) as ~/.local/bin/eisencode. Binaries are mirrored in the public
+# helper repo eisen0xx/eisencode-install.
 #
-# Optional env:  EISEN_VERSION (default: latest)
+# Download strategies, in order:
+#   1. GitHub release asset (fast; blocked on some networks)
+#   2. codeload repo-archive of branch bin-v2.4.7 (xz parts ≤99MB; works
+#      where the release-assets CDN is blocked but codeload resolves)
+#
+# Optional env:  EISEN_VERSION (default: latest)   EISEN_BIN_DIR
 set -euo pipefail
 
 REPO="eisen0xx/eisencode-install"
 VERSION="${EISEN_VERSION:-latest}"
-
 say() { printf '\033[38;5;33m%s\033[0m\n' "$*"; }
 die() { printf '\033[38;5;160merror: %s\033[0m\n' "$*" >&2; exit 1; }
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 case "$OS" in
-  linux) OS=linux ;;
-  darwin) die "macOS: grab cli-darwin-* from eisen0xx/eisencode-opencode releases (ask for it to be mirrored here)" ;;
-  *) die "unsupported OS: $OS" ;;
+  linux) ;;
+  *) die "unsupported OS: $OS (linux only here; ask for darwin/windows mirrors)" ;;
 esac
-
 ARCH="$(uname -m)"
 case "$ARCH" in
-  x86_64|amd64) TARGET="cli-linux-x64" ;;
-  aarch64|arm64) TARGET="cli-linux-arm64" ;;
+  x86_64|amd64) PART="x64" ;;
+  aarch64|arm64) PART="arm64" ;;
   *) die "unsupported arch: $ARCH" ;;
 esac
 
-if [ "$VERSION" = "latest" ]; then
-  URL="https://github.com/${REPO}/releases/latest/download/${TARGET}.tar.gz"
-else
-  URL="https://github.com/${REPO}/releases/download/${VERSION}/${TARGET}.tar.gz"
-fi
-
 DEST="${EISEN_BIN_DIR:-$HOME/.local/bin}"
 mkdir -p "$DEST"
+say "eisencode (opencode fork) · ${PART} · ${VERSION}"
 
-say "eisencode (opencode fork) · ${TARGET} · ${VERSION}"
-
-# --- clear anything already taking the name -------------------------------
+# --- clear anything already taking the name ---------------------------------
 rm -f "$DEST/eisencode"
-# fish functions shadow binaries — disable any wrapper named eisencode
 if [ -n "${HOME:-}" ] && [ -f "$HOME/.config/fish/functions/eisencode.fish" ]; then
   mv "$HOME/.config/fish/functions/eisencode.fish" \
      "$HOME/.config/fish/functions/eisencode.fish.installer.bak" 2>/dev/null || true
   say "moved fish function wrapper eisencode.fish → eisencode.fish.installer.bak"
 fi
 
-# --- download --------------------------------------------------------------
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-say "downloading $URL"
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "$URL" -o "$TMP/eisencode.tar.gz" || die "download failed: $URL"
-else
-  wget -qO "$TMP/eisencode.tar.gz" "$URL" || die "download failed: $URL"
-fi
 
-tar -xzf "$TMP/eisencode.tar.gz" -C "$TMP"
-BIN="$(find "$TMP" -type f -name eisencode | head -1)"
-[ -n "$BIN" ] || die "no eisencode binary in tarball"
+fetch() { # url outfile
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --max-time 280 "$1" -o "$2" || return 1
+  else
+    wget -q --timeout=280 -O "$2" "$1" || return 1
+  fi
+}
+
+# --- strategy 1: release asset ----------------------------------------------
+say "downloading (strategy 1: release asset)…"
+if [ "$VERSION" = "latest" ]; then
+  RELURL="https://github.com/${REPO}/releases/latest/download/cli-linux-${PART}.tar.gz"
+else
+  RELURL="https://github.com/${REPO}/releases/download/${VERSION}/cli-linux-${PART}.tar.gz"
+fi
+if fetch "$RELURL" "$TMP/eisencode.tar.gz" && [ -s "$TMP/eisencode.tar.gz" ]; then
+  tar -xzf "$TMP/eisencode.tar.gz" -C "$TMP"
+  BIN="$(find "$TMP" -type f -name eisencode | head -1)"
+else
+  # --- strategy 2: codeload archive with xz parts ---------------------------
+  say "release asset unreachable — falling back to codeload archive"
+  BR="bin-${VERSION#v}"; [ "$VERSION" = "latest" ] && BR="bin-v2.4.7"
+  fetch "https://codeload.github.com/${REPO}/tar.gz/refs/heads/${BR}" "$TMP/repo.tgz" \
+    || die "both download strategies failed (network?)"
+  tar -xzf "$TMP/repo.tgz" -C "$TMP"
+  ROOT="$(find "$TMP" -maxdepth 1 -type d -name "${REPO##*/}-*" | head -1)"
+  cat "$ROOT/${PART}.part-00" "$ROOT/${PART}.part-01" > "$TMP/eisencode.bin.xz"
+  xz -d -c "$TMP/eisencode.bin.xz" > "$TMP/eisencode" \
+    || die "xz decompress failed (corrupt download?)"
+  BIN="$TMP/eisencode"
+fi
+[ -n "${BIN:-}" ] && [ -e "$BIN" ] || die "no eisencode binary obtained"
 
 install -m 0755 "$BIN" "$DEST/eisencode"
 say "installed → $DEST/eisencode"
 
-# --- verify ----------------------------------------------------------------
 "$DEST/eisencode" --version || die "installed binary failed to run"
 
-# --- PATH check ------------------------------------------------------------
 case ":$PATH:" in
   *":$DEST:"*) ;;
   *) say "note: add $DEST to your PATH:"
      say "  export PATH=\"$DEST:\$PATH\"" ;;
 esac
 
-# --- fish hint -------------------------------------------------------------
 SHELL_NAME="$(basename "${SHELL:-}")"
-if [ "$SHELL_NAME" = "fish" ]; then
-  say "fish: type eisencode must show $DEST/eisencode (not a function)."
-  say "  start a new shell, then: eisencode --version"
-else
-  say "fish users: open fish and run 'type eisencode' — it must show the path,"
-  say "not a function; ~/.local/bin precedes /usr/local/bin by default."
-fi
+say "fish: open a new shell, 'type eisencode' must show the path (not a function)."
 
 echo
 say "next:"
