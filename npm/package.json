@@ -1,0 +1,44 @@
+{
+  "name": "eisencode",
+  "version": "2.4.9",
+  "description": "eisencode — the eisen-series coding agent for the terminal, the browser and the desktop. Auto-detects your platform, installs the CLI (and optionally the desktop app), pins the matching eisencode theme.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "github:eisen0xx/eisencode-install"
+  },
+  "bin": {
+    "eisencode": "bin/eisencode.js"
+  },
+  "scripts": {
+    "postinstall": "node postinstall.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "postinstall.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "keywords": [
+    "eisencode",
+    "eisen",
+    "coding-agent",
+    "ai",
+    "cli",
+    "tui",
+    "agent"
+  ]
+}

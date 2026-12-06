@@ -21,6 +21,25 @@ curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/install-eisenc
 irm https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.ps1 | iex
 ```
 
+**npm** (same auto-detect + GUI/CLI handling, zero npm dependencies):
+
+```bash
+npm install -g eisencode          # once published to the registry
+npx eisencode --version           # run it without installing
+eisencode install                 # asks CLI / desktop / both, pins the theme
+```
+
+Until the package lands on the npm registry, install straight from the
+tarball committed in this repo:
+
+```bash
+npm install -g https://github.com/eisen0xx/eisencode-install/raw/main/npm/eisencode-2.4.9.tgz
+```
+
+Source: [`npm/`](npm/) — a tiny launcher (bin + libs). The ~130MB CLI binary
+is downloaded at install time from the distribution mirror, pinned to the
+package's release (same model as `npm i deno`).
+
 Both installers:
 
 - auto-detect OS, CPU arch (x64/arm64), libc (glibc/musl) and AVX2
