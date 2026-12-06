@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "github:eisen0xx/eisencode-install"
+    "url": "git+https://github.com/eisen0xx/eisencode-install.git"
   },
   "bin": {
     "eisencode": "bin/eisencode.js"
