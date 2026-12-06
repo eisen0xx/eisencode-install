@@ -33,7 +33,7 @@ Until the package lands on the npm registry, install straight from the
 tarball committed in this repo:
 
 ```bash
-npm install -g https://github.com/eisen0xx/eisencode-install/raw/main/npm/eisencode-2.4.9.tgz
+npm install -g https://github.com/eisen0xx/eisencode-install/raw/main/npm/eisencode-2.4.10.tgz
 ```
 
 Source: [`npm/`](npm/) — a tiny launcher (bin + libs). The ~130MB CLI binary
