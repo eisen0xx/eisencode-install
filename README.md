@@ -1,22 +1,64 @@
 # eisencode-install
 
-Public distribution helper for **eisencode** (the opencode fork,
-`eisen0xx/eisencode-opencode` — private). This repo carries installers and
-release binaries so `curl | bash` works without GitHub auth.
+One-command installers for **eisencode** — the eisen-series coding agent for
+the terminal, the browser and the desktop. The source repo stays private;
+this public repo serves the installers, and the public distribution mirror
+[`alaeen/eisencode-opencode`](https://github.com/alaeen/eisencode-opencode)
+serves the release binaries (12 CLI builds + 6 desktop packages).
 
-## Install (one command)
+## Install — one command
+
+**macOS / Linux** (asks CLI or desktop when the desktop app exists for your
+machine):
 
 ```bash
 curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.sh | bash
 ```
 
-Linux x86_64 + arm64. Installs to `~/.local/bin/eisencode`, clears any old
-fish-function wrapper under the same name, prints next steps.
+**Windows** (PowerShell 5.1+):
 
-- Optional: `EISEN_VERSION=v2.4.7` to pin, `EISEN_BIN_DIR` to pick a dir.
-- macOS/Windows binaries: request mirroring, or fetch from the private repo.
+```powershell
+irm https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.ps1 | iex
+```
+
+Both installers:
+
+- auto-detect OS, CPU arch (x64/arm64), libc (glibc/musl) and AVX2
+- ask **CLI only / desktop app only / both** (default: CLI) — desktop offered
+  where a build exists: linux x64, macOS x64/arm64, windows x64
+- download the matching v2.4.9+ build for the platform, install it, verify it
+- pin the **eisencode theme** so CLI, TUI and desktop share the same look
+  (change it in the TUI with `/themes`)
+- keep existing auth/sessions in `~/.local/share/eisencode`
+
+## Options
+
+| What | How |
+| --- | --- |
+| Non-interactive: CLI / GUI / both | `bash install-eisencode.sh --cli` `--gui` `--all` (or `EISEN_INSTALL=cli\|gui\|all` before the one-liner) |
+| Pin a version | `--version eisen-v2.4.9` (or `EISEN_VERSION=eisen-v2.4.9`) |
+| Custom bin dir | `EISEN_BIN_DIR=…` |
+| Linux desktop package | `EISEN_GUI_PKG=deb\|rpm\|appimage` (default: deb/rpm when `sudo` works, else AppImage — never needs root) |
+| Force a target | `EISEN_TARGET=…` (advanced; e.g. `linux-x64-baseline`) |
+| Plan only | `--dry-run` |
+| Uninstall | `--uninstall` |
+
+The old v2.4.7 linux-only flow still works: `EISEN_VERSION=v2.4.7` installs
+from this repo's mirror — release asset first, then the codeload xz-parts
+fallback for networks where the release-assets CDN is blocked.
+
+## Notes
+
+- Desktop builds are unsigned: on macOS right-click the app → **Open**; on
+  Windows SmartScreen choose **More info → Run anyway**.
+- Windows needs Windows 10 1803+ (`tar.exe`); open a **new** terminal after
+  install so the PATH change applies.
+- CLI lands in `~/.local/bin/eisencode` (Linux/macOS) or
+  `%LOCALAPPDATA%\eisencode\bin\eisencode.exe` (Windows).
 
 ## Files
 
-- `install-eisencode.sh` — the installer (this is what the one-liner runs)
-- releases: `cli-linux-x64.tar.gz`, `cli-linux-arm64.tar.gz` (+ `checksums.txt`)
+- `install-eisencode.sh` — the macOS/Linux installer (what the curl one-liner runs)
+- `install-eisencode.ps1` — the Windows installer (what the irm one-liner runs)
+- releases: v2.4.7 linux `cli-linux-x64.tar.gz`, `cli-linux-arm64.tar.gz`
+  (+ `checksums.txt`) — v2.4.9+ binaries live in the distribution mirror above
