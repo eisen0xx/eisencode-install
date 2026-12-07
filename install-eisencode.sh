@@ -41,6 +41,7 @@ while [ $# -gt 0 ]; do
     --all)       MODE="all" ;;
     --uninstall) MODE="uninstall" ;;
     --dry-run)   DRYRUN=1 ;;
+    --no-modify-path) NO_MODIFY_PATH=1 ;;  # updater compat: accepted, PATH is never modified anyway
     --version)   shift; [ $# -gt 0 ] || die "--version needs a value (e.g. eisen-v2.4.9)"; VERSION="$1" ;;
     -h|--help)   sed -n '2,24p' "$0" 2>/dev/null || true; exit 0 ;;
     *)           die "unknown flag: $1 (see --help)" ;;
@@ -260,7 +261,7 @@ install_cli() {
   "$DEST/eisencode" --version >/dev/null || die "installed binary failed to run"
   case ":$PATH:" in
     *":$DEST:"*) ;;
-    *) warn "add $DEST to PATH:  export PATH=\"$DEST:\$PATH\"" ;;
+    *) [ "${NO_MODIFY_PATH:-0}" = "1" ] || warn "add $DEST to PATH:  export PATH=\"$DEST:\$PATH\"" ;;
   esac
   ok "CLI → $DEST/eisencode ($("$DEST/eisencode" --version 2>/dev/null | head -n1))"
 }
