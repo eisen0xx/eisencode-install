@@ -10,12 +10,12 @@
 # Pin a version:                            $env:EISEN_VERSION = 'eisen-v2.4.9'
 # Uninstall:                                $env:EISEN_INSTALL = 'uninstall'; then the one-liner
 #
-# Binaries live in the distribution repo eisen0xx/eisencode-install
+# Binaries live in the public mirror repo alaeen/eisencode-opencode
 # (the source repo stays private).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$BinRepo  = 'eisen0xx/eisencode-install'
+$BinRepo  = 'alaeen/eisencode-opencode'
 $Theme    = 'eisencode'
 $Mode     = if ($env:EISEN_INSTALL) { $env:EISEN_INSTALL.ToLower() } else { '' }
 $Version  = if ($env:EISEN_VERSION) { $env:EISEN_VERSION } else { 'latest' }

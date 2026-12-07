@@ -11,7 +11,7 @@ const { say, ok, warn, die, download, untar, tmpdir } = require("./util")
 const { detect } = require("./platform")
 const { pinTheme } = require("./theme")
 
-const BINREPO = "eisen0xx/eisencode-install"
+const BINREPO = "alaeen/eisencode-opencode"
 
 function pkgRoot() { return path.join(__dirname, "..") }
 function pkgVersion() { return require(path.join(pkgRoot(), "package.json")).version }
