@@ -12,7 +12,7 @@ const { detect } = require("./platform")
 const { versionTag } = require("./cli")
 const { pinTheme } = require("./theme")
 
-const BINREPO = "alaeen/eisencode-opencode"
+const BINREPO = "eisen0xx/eisencode-install"
 
 function has(cmd) {
   // `command -v` is a shell builtin; search the PATH ourselves instead.

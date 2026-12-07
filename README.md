@@ -2,8 +2,8 @@
 
 One-command installers for **eisencode** — the eisen-series coding agent for
 the terminal, the browser and the desktop. The source repo stays private;
-this public repo serves the installers, and the public distribution mirror
-[`alaeen/eisencode-opencode`](https://github.com/alaeen/eisencode-opencode)
+this public repo serves the installers, and the distribution repo
+[`eisen0xx/eisencode-install`](https://github.com/eisen0xx/eisencode-install)
 serves the release binaries (12 CLI builds + 6 desktop packages).
 
 ## Install — one command

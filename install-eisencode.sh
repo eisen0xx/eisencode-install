@@ -10,7 +10,7 @@
 # desktop app exists for the platform), installs everything, and pins the
 # matching eisencode theme so CLI, TUI and desktop share the same look.
 #
-# Binaries for v2.4.9+ live in the public mirror repo alaeen/eisencode-opencode
+# Binaries for v2.4.9+ live in the distribution repo eisen0xx/eisencode-install
 # (the source repo stays private). The v2.4.7 linux mirror and the codeload
 # xz-parts fallback live here in eisen0xx/eisencode-install.
 #
@@ -20,7 +20,7 @@
 #                   EISEN_GUI_PKG=deb|rpm|appimage (linux desktop package)
 set -euo pipefail
 
-BINREPO="alaeen/eisencode-opencode"   # public mirror: every platform, every asset
+BINREPO="eisen0xx/eisencode-install"   # public mirror: every platform, every asset
 LEGACY="eisen0xx/eisencode-install"   # this repo: v2.4.7 linux mirror + xz-parts
 THEME="eisencode"
 

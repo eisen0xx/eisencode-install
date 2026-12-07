@@ -59,7 +59,7 @@ npm package never gets in the way.
 ## Notes
 
 - The package itself is tiny; the ~130MB CLI binary is downloaded from the
-  public [distribution mirror](https://github.com/alaeen/eisencode-opencode/releases)
+  public [distribution mirror](https://github.com/eisen0xx/eisencode-install/releases)
   on install (the same way `npm i deno` works).
 - Desktop builds are unsigned: on macOS right-click the app → **Open**; on
   Windows SmartScreen choose **More info → Run anyway**.
