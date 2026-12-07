@@ -39,7 +39,7 @@ if ($Mode -eq 'uninstall') {
 }
 
 # ------------------------------------------------------------------ version --
-$LastKnown = 'eisenfree-v0.1.0'
+$LastKnown = 'eisenfree-v0.1.1'
 if ($Version -eq 'latest') {
   try {
     $releases = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases?per_page=30"
