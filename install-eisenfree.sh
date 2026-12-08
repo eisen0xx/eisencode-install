@@ -22,7 +22,7 @@ VERSION="latest"
 # Baked-in fallback: the release this installer shipped with. Used only
 # when the GitHub API is unreachable or rate-limited, so an install never
 # depends on api.github.com answering.
-LAST_KNOWN="eisenfree-v0.1.1"
+LAST_KNOWN="eisenfree-v0.1.2"
 DEST="${EISENFREE_DEST:-$HOME/.local/bin}"
 DRYRUN=0
 UNINSTALL=0
