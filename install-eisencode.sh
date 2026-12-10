@@ -270,6 +270,15 @@ install_cli() {
     *":$DEST:"*) ;;
     *) [ "${NO_MODIFY_PATH:-0}" = "1" ] || warn "add $DEST to PATH:  export PATH=\"$DEST:\$PATH\"" ;;
   esac
+  # An older or broken eisencode earlier in PATH keeps running after this
+  # install; point at it so the box is not left with two copies.
+  if command -v eisencode >/dev/null 2>&1; then
+    FOUND="$(command -v eisencode 2>/dev/null)"
+    if [ -n "$FOUND" ] && [ "$FOUND" != "$DEST/eisencode" ]; then
+      warn "another eisencode is first in PATH: $FOUND"
+      warn "this install is $DEST/eisencode — remove the other copy or reorder PATH"
+    fi
+  fi
   ok "CLI → $DEST/eisencode ($("$DEST/eisencode" --version 2>/dev/null | head -n1))"
 }
 
