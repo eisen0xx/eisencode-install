@@ -107,6 +107,13 @@ case "$TARGET" in
 esac
 
 DEST="${EISEN_BIN_DIR:-$HOME/.local/bin}"
+# An upgrade replaces the existing copy in place, wherever it lives, so
+# `eisencode upgrade` always updates the binary that is running.
+if [ -z "${EISEN_BIN_DIR:-}" ]; then
+  for cand in "$HOME/.eisencode/bin/eisencode" "$HOME/.local/bin/eisencode"; do
+    [ -x "$cand" ] && DEST="$(dirname "$cand")" && break
+  done
+fi
 
 # --------------------------------------------------------------- uninstall --
 uninstall() {
