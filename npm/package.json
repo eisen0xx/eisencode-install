@@ -1,6 +1,6 @@
 {
   "name": "eisencode",
-  "version": "2.4.14",
+  "version": "2.4.16",
   "description": "eisencode — the eisen-series coding agent for the terminal, the browser and the desktop. Auto-detects your platform, installs the CLI (and optionally the desktop app), pins the matching eisencode theme.",
   "license": "MIT",
   "repository": {

@@ -6,10 +6,11 @@ this public repo serves the installers, and the distribution repo
 [`eisen0xx/eisencode-install`](https://github.com/eisen0xx/eisencode-install)
 serves the release binaries (12 CLI builds + 6 desktop packages).
 
-Current release: **eisencode 2.4.14** — a retryable failure never stops the
-session (dropped streams, provider 5xx, rate limits, timeouts and network
-outages all retry with capped gaps; non-retryable errors still stop
-immediately).
+Current release: **eisencode 2.4.16** — the opencode free models with zero
+setup (`eisencode free models|run|chat|gui|serve`, no account and no API
+key; a missing engine self-installs on first use), and a session storage
+that survives replays: a re-projected message event no longer dies with
+`Failed query: insert into "session_message"`.
 
 ## Install — one command
 
@@ -38,7 +39,7 @@ Until the package lands on the npm registry, install straight from the
 tarball committed in this repo:
 
 ```bash
-npm install -g https://github.com/eisen0xx/eisencode-install/raw/main/npm/eisencode-2.4.14.tgz
+npm install -g https://github.com/eisen0xx/eisencode-install/raw/main/npm/eisencode-2.4.16.tgz
 ```
 
 Source: [`npm/`](npm/) — a tiny launcher (bin + libs). The ~130MB CLI binary
@@ -60,7 +61,7 @@ Both installers:
 | What | How |
 | --- | --- |
 | Non-interactive: CLI / GUI / both | `bash install-eisencode.sh --cli` `--gui` `--all` (or `EISEN_INSTALL=cli\|gui\|all` before the one-liner) |
-| Pin a version | `--version eisen-v2.4.14` (or `EISEN_VERSION=eisen-v2.4.14`) |
+| Pin a version | `--version eisen-v2.4.16` (or `EISEN_VERSION=eisen-v2.4.16`) |
 | Custom bin dir | `EISEN_BIN_DIR=…` |
 | Linux desktop package | `EISEN_GUI_PKG=deb\|rpm\|appimage` (default: deb/rpm when `sudo` works, else AppImage — never needs root) |
 | Force a target | `EISEN_TARGET=…` (advanced; e.g. `linux-x64-baseline`) |
@@ -70,6 +71,47 @@ Both installers:
 The old v2.4.7 linux-only flow still works: `EISEN_VERSION=v2.4.7` installs
 from this repo's mirror — release asset first, then the codeload xz-parts
 fallback for networks where the release-assets CDN is blocked.
+
+## Free models, no API key
+
+`eisencode free models` lists the opencode free models — no account, no API
+key, nothing to sign up for, exactly like the opencode app's free tier:
+
+```bash
+eisencode free models                 # the catalog (11 models at release)
+eisencode free run "your prompt"      # one-shot completion
+eisencode free chat                   # interactive chat
+eisencode free gui                    # local web chat in the browser
+eisencode free serve                  # raw OpenAI-compatible endpoint
+```
+
+A missing free-models engine (eisenfree) self-installs on the first `free`
+command, and `eisencode upgrade` bootstraps it, so the group works right
+after updating. It is a separate tool with its own data in `~/.eisenfree`.
+
+## Remote terminal (self-healing)
+
+`eisen-remote.sh` puts a terminal on this box, reachable from anywhere, and
+keeps it up: ttyd + a cloudflared quick tunnel as systemd user units with
+`Restart=always`, plus a link publisher that writes the current public link
+to `~/.eisen-remote/link` (and to a gist, when a gist-scoped token is
+stored in `~/.eisen-remote/token`, so the box stays findable even when the
+quick-tunnel hostname rotates):
+
+```bash
+curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/eisen-remote.sh | bash -s -- --password lo
+```
+
+Keep the script for later use with:
+
+```bash
+curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/eisen-remote.sh -o ~/.local/bin/eisen-remote.sh
+chmod +x ~/.local/bin/eisen-remote.sh
+eisen-remote.sh --status
+```
+
+Run `sudo loginctl enable-linger $USER` once so the units survive logout
+and reboot.
 
 ## Notes
 
