@@ -72,6 +72,30 @@ The old v2.4.7 linux-only flow still works: `EISEN_VERSION=v2.4.7` installs
 from this repo's mirror — release asset first, then the codeload xz-parts
 fallback for networks where the release-assets CDN is blocked.
 
+## Universal sessions (opencode ↔ eisencode)
+
+A session changed in either app can be resumed in the other. `eisen-sync`
+syncs both databases both ways — new messages flow across, re-syncing is
+always safe, and every shared session's title carries a `[eisencode]` /
+`[opencode]` badge showing which app handled it last:
+
+```bash
+curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/eisen-sync.py -o ~/.local/bin/eisen-sync
+chmod +x ~/.local/bin/eisen-sync
+eisen-sync sync          # one-shot bidirectional sync
+eisen-sync watch         # keep syncing whenever either app writes
+eisen-sync status        # list sessions on both sides + badges
+```
+
+Databases: `~/.local/share/eisencode/eisencode.db` and
+`~/.local/share/opencode/opencode.db` (override with `EISENCODE_DB` /
+`EISEN_OPENCODE_DB`). Why this exists: the CLI's built-in import reads
+opencode's `session_v2` storage, but current opencode (1.19.x) writes the
+older `session`/`message`/`part` tables — so it finds nothing and silently
+starts an empty session; eisen-sync reads both schemas. Known limits:
+thinking (reasoning) and tool-call parts stay in their origin app; text,
+titles and badges flow.
+
 ## Free models, no API key
 
 `eisencode free models` lists the opencode free models — no account, no API
