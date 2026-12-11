@@ -75,7 +75,10 @@ fallback for networks where the release-assets CDN is blocked.
 ## Universal sessions (opencode ↔ eisencode)
 
 **Built into the CLI since 2.4.17 — nothing to install.** A session changed
-in either app can be resumed in the other with the whole conversation. The
+in either app can be resumed in the other with the whole conversation —
+with **both opencode storages**: v1 (opencode 1.x `session`/`message`/`part`)
+and v2 (opencode ≥ 2.x, the same schema eisencode uses, copied verbatim
+both ways). The
 eisencode server imports every session from the local opencode database
 before it starts serving (so `eisencode -s <session-id>` opens it on the
 first request), then keeps both databases in step on a 5-second loop and
