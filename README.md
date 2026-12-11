@@ -74,10 +74,28 @@ fallback for networks where the release-assets CDN is blocked.
 
 ## Universal sessions (opencode ↔ eisencode)
 
-A session changed in either app can be resumed in the other. `eisen-sync`
-syncs both databases both ways — new messages flow across, re-syncing is
-always safe, and every shared session's title carries a `[eisencode]` /
-`[opencode]` badge showing which app handled it last:
+**Built into the CLI since 2.4.17 — nothing to install.** A session changed
+in either app can be resumed in the other with the whole conversation. The
+eisencode server imports every session from the local opencode database
+before it starts serving (so `eisencode -s <session-id>` opens it on the
+first request), then keeps both databases in step on a 5-second loop and
+right after every turn. New messages flow across both directions, every
+write is INSERT OR IGNORE inside one transaction per session (safe against
+simultaneous writers and re-syncs), and every shared session's title carries
+a `[eisencode]` / `[opencode]` badge showing which app handled it last — on
+both sides. Imports are full-fidelity: tools, reasoning, snapshots and token
+usage carry across through eisencode's own decoders; rows written back to
+opencode use opencode's native shapes and resolve the session's project.
+
+Databases: `~/.local/share/eisencode/eisencode.db` and
+`~/.local/share/opencode/opencode.db`. Configure with:
+
+- `EISEN_UNIVERSAL_SESSIONS=0` — disable the sync entirely
+- `EISEN_OPENCODE_DB` / `OPENCODE_DB` — a different opencode database
+- `EISEN_SYNC_INTERVAL` — loop seconds (default 5)
+
+The standalone `eisen-sync.py` (below) still works for older CLI versions
+and as a manual fallback:
 
 ```bash
 curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/eisen-sync.py -o ~/.local/bin/eisen-sync
@@ -86,15 +104,6 @@ eisen-sync sync          # one-shot bidirectional sync
 eisen-sync watch         # keep syncing whenever either app writes
 eisen-sync status        # list sessions on both sides + badges
 ```
-
-Databases: `~/.local/share/eisencode/eisencode.db` and
-`~/.local/share/opencode/opencode.db` (override with `EISENCODE_DB` /
-`EISEN_OPENCODE_DB`). Why this exists: the CLI's built-in import reads
-opencode's `session_v2` storage, but current opencode (1.19.x) writes the
-older `session`/`message`/`part` tables — so it finds nothing and silently
-starts an empty session; eisen-sync reads both schemas. Known limits:
-thinking (reasoning) and tool-call parts stay in their origin app; text,
-titles and badges flow.
 
 ## Free models, no API key
 
