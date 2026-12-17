@@ -1,21 +1,18 @@
 # eisencode-install
 
 One-command installers for **eisencode** — the eisen-series coding agent for
-the terminal, the browser and the desktop. The source repo stays private;
-this public repo serves the installers, and the distribution repo
-[`eisen0xx/eisencode-install`](https://github.com/eisen0xx/eisencode-install)
-serves the release binaries (12 CLI builds + 6 desktop packages).
+the terminal, the browser and the desktop. The source is public at
+[`eisen0xx/eisencode-opencode`](https://github.com/eisen0xx/eisencode-opencode);
+this public repo serves the installers and the release binaries (12 CLI
+builds; desktop packages are attached when a desktop build ships).
 
-Current release: **eisencode 2.4.16** — the opencode free models with zero
-setup (`eisencode free models|run|chat|gui|serve`, no account and no API
-key; a missing engine self-installs on first use), and a session storage
-that survives replays: a re-projected message event no longer dies with
-`Failed query: insert into "session_message"`.
+Current release: **eisencode 2.4.23** — fixes scrolling in the virtualized
+model/session picker so the list follows mouse-wheel, PageUp/PageDown and
+arrow navigation like upstream opencode.
 
 ## Install — one command
 
-**macOS / Linux** (asks CLI or desktop when the desktop app exists for your
-machine):
+**macOS / Linux**:
 
 ```bash
 curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.sh | bash
@@ -27,7 +24,7 @@ curl -fsSL https://github.com/eisen0xx/eisencode-install/raw/main/install-eisenc
 irm https://github.com/eisen0xx/eisencode-install/raw/main/install-eisencode.ps1 | iex
 ```
 
-**npm** (same auto-detect + GUI/CLI handling, zero npm dependencies):
+**npm** (same auto-detect installer, zero npm dependencies):
 
 ```bash
 npm install -g eisencode          # once published to the registry
@@ -49,8 +46,8 @@ package's release (same model as `npm i deno`).
 Both installers:
 
 - auto-detect OS, CPU arch (x64/arm64), libc (glibc/musl) and AVX2
-- ask **CLI only / desktop app only / both** (default: CLI) — desktop offered
-  where a build exists: linux x64, macOS x64/arm64, windows x64
+- installs the CLI on every supported platform (linux/darwin/windows, x64/arm64,
+  glibc/musl, AVX2 and baseline builds)
 - download the matching v2.4.9+ build for the platform, install it, verify it
 - pin the **eisencode theme** so CLI, TUI and desktop share the same look
   (change it in the TUI with `/themes`)
@@ -60,10 +57,9 @@ Both installers:
 
 | What | How |
 | --- | --- |
-| Non-interactive: CLI / GUI / both | `bash install-eisencode.sh --cli` `--gui` `--all` (or `EISEN_INSTALL=cli\|gui\|all` before the one-liner) |
-| Pin a version | `--version eisen-v2.4.16` (or `EISEN_VERSION=eisen-v2.4.16`) |
+| Non-interactive | `bash install-eisencode.sh --cli` (or `EISEN_INSTALL=cli` before the one-liner) |
+| Pin a version | `--version eisen-v2.4.23` (or `EISEN_VERSION=eisen-v2.4.23`) |
 | Custom bin dir | `EISEN_BIN_DIR=…` |
-| Linux desktop package | `EISEN_GUI_PKG=deb\|rpm\|appimage` (default: deb/rpm when `sudo` works, else AppImage — never needs root) |
 | Force a target | `EISEN_TARGET=…` (advanced; e.g. `linux-x64-baseline`) |
 | Plan only | `--dry-run` |
 | Uninstall | `--uninstall` |

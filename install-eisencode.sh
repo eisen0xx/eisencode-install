@@ -10,8 +10,9 @@
 # desktop app exists for the platform), installs everything, and pins the
 # matching eisencode theme so CLI, TUI and desktop share the same look.
 #
-# Binaries for v2.4.9+ live in the distribution repo eisen0xx/eisencode-install
-# (the source repo stays private). The v2.4.7 linux mirror and the codeload
+# Binaries for v2.4.9+ live in the public distribution repo
+# eisen0xx/eisencode-install; the source is public at
+# eisen0xx/eisencode-opencode. The v2.4.7 linux mirror and the codeload
 # xz-parts fallback live here in eisen0xx/eisencode-install.
 #
 # Non-interactive:  --cli | --gui | --all | --uninstall | --dry-run
@@ -100,11 +101,9 @@ case "$TARGET" in
   *) die "no release asset for target: $TARGET" ;;
 esac
 
-# desktop app availability: linux x64 glibc, darwin x64/arm64
+# The current release ships the CLI on every target; desktop packages were
+# only attached to older releases, so the interactive installer offers CLI.
 GUI_OK=0
-case "$TARGET" in
-  linux-x64|linux-x64-baseline|darwin-x64|darwin-x64-baseline|darwin-arm64) GUI_OK=1 ;;
-esac
 
 DEST="${EISEN_BIN_DIR:-$HOME/.local/bin}"
 # An upgrade replaces the existing copy in place, wherever it lives, so
@@ -356,6 +355,6 @@ pin_theme
 echo
 say "next:"
 [ "$MODE" != "gui" ] && echo "  eisencode auth login      # integration 'eisen' — paste an sk_eis_ key"
-[ "$MODE" != "gui" ] && echo "  eisencode models          # the catalog (E-1 Flash is the default model)"
+[ "$MODE" != "gui" ] && echo "  eisencode models          # the catalog (DeepSeek V4.1 Flash is the default model)"
 [ "$MODE" != "gui" ] && echo "  eisencode run \"hello\""
 echo "existing auth/sessions in ~/.local/share/eisencode carry over."

@@ -10,8 +10,8 @@
 # Pin a version:                            $env:EISEN_VERSION = 'eisen-v2.4.9'
 # Uninstall:                                $env:EISEN_INSTALL = 'uninstall'; then the one-liner
 #
-# Binaries live in the distribution repo eisen0xx/eisencode-install
-# (the source repo stays private).
+# Binaries live in the public distribution repo eisen0xx/eisencode-install;
+# the source is public at eisen0xx/eisencode-opencode.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -41,7 +41,8 @@ else {
   else                 { $target = 'windows-arm64' }
 }
 
-$guiOk = ($target -eq 'windows-x64' -or $target -eq 'windows-x64-baseline')
+# Latest release ships the CLI on every target; desktop packages are not attached.
+$guiOk = $false
 
 # ---------------------------------------------------------------- uninstall --
 if ($Mode -eq 'uninstall') {
